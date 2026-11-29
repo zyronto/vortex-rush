@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VORTEX RUSH — Arcade & Classement</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- EN-TÊTE -->
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-icon">🌀</span>
+            <h1>VORTEX <span class="cyan">RUSH</span></h1>
+        </div>
+        
+        <div class="player-bar">
+            <div class="stat-pill">
+                <span class="label">Parties jouées :</span>
+                <span id="games-played-count" class="value cyan">0</span>
+            </div>
+            <div class="pseudo-box">
+                <input type="text" id="username-input" placeholder="Ton pseudo..." maxlength="15">
+                <button id="save-pseudo-btn" class="btn-small">OK</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- JAUGE DE CAGNOTTE DYNAMIQUE -->
+    <section class="pool-banner">
+        <div class="pool-header">
+            <div class="pool-title">
+                <span class="badge-live">● EN DIRECT</span>
+                <h2>Cagnotte de la semaine : <span id="current-pool-amount" class="cyan">26,50 €</span></h2>
+            </div>
+            <div class="pool-tier">
+                Palier actuel : <strong id="current-tier">Niveau 2</strong> 
+                (<span id="total-community-games">2 660</span> / <span id="next-tier-goal">3 000</span> parties pour passer à <strong>40,00 €</strong>)
+            </div>
+        </div>
+        <div class="progress-track">
+            <div id="pool-progress-bar" class="progress-fill" style="width: 88%;"></div>
+        </div>
+    </section>
+
+    <!-- GRILLE PRINCIPALE (3 COLONNES) -->
+    <main class="hub-grid">
+
+        <!-- COLONNE GAUCHE : TOP 10 -->
+        <aside class="panel leaderboard-panel">
+            <div class="panel-header">
+                <h3>🏆 Top 10 Hebdo</h3>
+                <span class="timer-badge">Fin : 4j 12h</span>
+            </div>
+            <ul id="leaderboard-list" class="leaderboard-list">
+                <!-- Rempli automatiquement par app.js -->
+            </ul>
+        </aside>
+
+        <!-- COLONNE CENTRE : LES MINI-JEUX -->
+        <section class="panel games-panel">
+            <div class="panel-header">
+                <h3>🎮 Arène des Mini-Jeux</h3>
+                <span class="subtitle">Gagne des parties pour grimper dans le classement</span>
+            </div>
+
+            <div class="games-grid">
+                <!-- Jeu 1 : Actif -->
+                <div class="game-card active-game">
+                    <div class="game-banner vortex-bg">
+                        <span class="tag-hot">POPULAIRE</span>
+                        <div class="game-icon">⚡</div>
+                    </div>
+                    <div class="game-info">
+                        <h4>Vortex Core</h4>
+                        <p>Esquive les barrières énergétiques à haute vitesse et absorbe les orbes.</p>
+                        <div class="game-rewards">
+                            <span>+15 pts / victoire</span>
+                            <span>⏱ ~30 sec</span>
+                        </div>
+                        <button class="btn-play" onclick="launchGame('Vortex Core')">JOUER MAINTENANT</button>
+                    </div>
+                </div>
+
+                <!-- Jeu 2 : Bientôt -->
+                <div class="game-card locked-game">
+                    <div class="game-banner pulse-bg">
+                        <span class="tag-soon">BIENTÔT</span>
+                        <div class="game-icon">🎯</div>
+                    </div>
+                    <div class="game-info">
+                        <h4>Cyber Reflex</h4>
+                        <p>Arrête la jauge lumineuse au millimètre près avant la surcharge.</p>
+                        <button class="btn-disabled" disabled>En développement</button>
+                    </div>
+                </div>
+
+                <!-- Jeu 3 : Bientôt -->
+                <div class="game-card locked-game">
+                    <div class="game-banner grid-bg">
+                        <span class="tag-soon">BIENTÔT</span>
+                        <div class="game-icon">🧊</div>
+                    </div>
+                    <div class="game-info">
+                        <h4>Neon Memory</h4>
+                        <p>Mémorise et reproduis les séquences du noyau le plus vite possible.</p>
+                        <button class="btn-disabled" disabled>En développement</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLONNE DROITE : CHAT GLOBAL -->
+        <aside class="panel chat-panel">
+            <div class="panel-header">
+                <h3>💬 Bar du Classement</h3>
+                <span class="online-dot">14 en ligne</span>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+                <!-- Messages générés par app.js -->
+            </div>
+
+            <div class="chat-footer">
+                <p id="chat-lock-notice" class="lock-notice">
+                    🔒 Joue encore <strong id="games-left-to-chat">3</strong> partie(s) pour débloquer le chat.
+                </p>
+                <form id="chat-form" class="chat-input-box hidden">
+                    <input type="text" id="chat-input" placeholder="Écrire un message..." maxlength="180" autocomplete="off">
+                    <button type="submit" class="btn-send">➤</button>
+                </form>
+            </div>
+        </aside>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
