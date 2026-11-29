@@ -1,28 +1,34 @@
-// --- ÉTAT DU JOUEUR (Sauvegardé dans le navigateur pour la V1) ---
+// --- ÉTAT DU JOUEUR ---
 let playerPseudo = localStorage.getItem('vr_pseudo') || 'Joueur_' + Math.floor(100 + Math.random() * 900);
 let gamesPlayed = parseInt(localStorage.getItem('vr_games_played')) || 0;
-let communityGames = 2660;
+let communityGames = parseInt(localStorage.getItem('vr_community_games')) || 0;
 
-// --- DONNÉES DU TOP 10 (Avec tes récompenses exactes) ---
+// --- PALIERS DE CAGNOTTE (5€ -> 50€ par tranches de 5€) ---
+const GAMES_PER_TIER = 500; // Nombre de parties pour monter d'un palier
+const MAX_TIER = 10;        // 10 paliers = 50 € max
+
+// Répartition en % du Top 10 (Total = 100%)
+const PRIZE_SHARES = [0.40, 0.20, 0.10, 0.06, 0.06, 0.04, 0.04, 0.04, 0.03, 0.03];
+
+// --- DONNÉES DU TOP 10 ---
 const top10Data = [
-    { rank: 1, name: "Kaelen_99", pts: 1420, prize: "10,00 €" },
-    { rank: 2, name: "NovaDrift", pts: 1310, prize: "5,00 €" },
-    { rank: 3, name: "ShadowPulse", pts: 1185, prize: "2,50 €" },
-    { rank: 4, name: "ZedVortex", pts: 1040, prize: "2,00 €" },
-    { rank: 5, name: "Lina_X", pts: 980, prize: "2,00 €" },
-    { rank: 6, name: "AeroSpeed", pts: 890, prize: "1,00 €" },
-    { rank: 7, name: "Nexo_FR", pts: 845, prize: "1,00 €" },
-    { rank: 8, name: "CyberFox", pts: 790, prize: "1,00 €" },
-    { rank: 9, name: "AxelR", pts: 720, prize: "1,00 €" },
-    { rank: 10, name: "Mika_07", pts: 680, prize: "1,00 €" }
+    { rank: 1, name: "Kaelen_99", pts: 1420 },
+    { rank: 2, name: "NovaDrift", pts: 1310 },
+    { rank: 3, name: "ShadowPulse", pts: 1185 },
+    { rank: 4, name: "ZedVortex", pts: 1040 },
+    { rank: 5, name: "Lina_X", pts: 980 },
+    { rank: 6, name: "AeroSpeed", pts: 890 },
+    { rank: 7, name: "Nexo_FR", pts: 845 },
+    { rank: 8, name: "CyberFox", pts: 790 },
+    { rank: 9, name: "AxelR", pts: 720 },
+    { rank: 10, name: "Mika_07", pts: 680 }
 ];
 
 // --- MESSAGES INITIAUX DU CHAT ---
 const initialMessages = [
-    { type: "system", text: "⚡ Bienvenue sur Vortex Rush ! Fais monter la jauge pour débloquer le palier 40,00 €." },
-    { type: "user", author: "NovaDrift", text: "Je suis à 110 pts du Top 1, ça va chauffer ce soir !" },
-    { type: "system", text: "🔥 ShadowPulse vient de gagner +15 pts sur Vortex Core !" },
-    { type: "user", author: "Lina_X", text: "Plus que 340 parties pour faire monter la cagnotte !" }
+    { type: "system", text: "⚡ Bienvenue sur Vortex Rush ! La cagnotte démarre à 5,00 € et grimpe jusqu'à 50,00 € !" },
+    { type: "user", author: "NovaDrift", text: "Objectif faire monter le palier à 10 € ce soir !" },
+    { type: "system", text: "🔥 ShadowPulse vient de gagner +15 pts sur Vortex Core !" }
 ];
 
 // --- INITIALISATION ---
@@ -39,17 +45,61 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    renderLeaderboard();
+    updatePoolAndLeaderboard();
     renderInitialChat();
     updatePlayerUI();
 });
 
-// --- AFFICHAGE DU CLASSEMENT ---
-function renderLeaderboard() {
+// --- CALCUL DE LA CAGNOTTE (5€ -> 50€) & DU TOP 10 ---
+function getPoolState() {
+    // Palier de 1 à 10
+    const tier = Math.min(MAX_TIER, Math.floor(communityGames / GAMES_PER_TIER) + 1);
+    const currentPool = tier * 5; // 5€, 10€, 15€ ... jusqu'à 50€
+    const isMax = tier >= MAX_TIER;
+
+    const prevThreshold = (tier - 1) * GAMES_PER_TIER;
+    const nextThreshold = tier * GAMES_PER_TIER;
+    const progressPercent = isMax 
+        ? 100 
+        : Math.min(100, Math.round(((communityGames - prevThreshold) / GAMES_PER_TIER) * 100));
+
+    return {
+        tier,
+        currentPool,
+        nextPool: Math.min(50, (tier + 1) * 5),
+        nextThreshold,
+        progressPercent,
+        isMax
+    };
+}
+
+function formatEuro(amount) {
+    return amount.toFixed(2).replace('.', ',') + ' €';
+}
+
+function updatePoolAndLeaderboard() {
+    const state = getPoolState();
+
+    // Mise à jour du bandeau cagnotte
+    document.getElementById('current-pool-amount').textContent = formatEuro(state.currentPool);
+    document.getElementById('pool-progress-bar').style.width = state.progressPercent + '%';
+
+    const tierText = document.getElementById('pool-tier-text');
+    if (state.isMax) {
+        tierText.innerHTML = `Palier maximum atteint : <strong>Niveau 10 / 10 (50,00 €)</strong> !`;
+    } else {
+        tierText.innerHTML = `
+            Palier actuel : <strong>Niveau ${state.tier} / ${MAX_TIER}</strong> 
+            (<span>${communityGames.toLocaleString('fr-FR')}</span> / <span>${state.nextThreshold.toLocaleString('fr-FR')}</span> parties pour passer à <strong>${formatEuro(state.nextPool)}</strong>)
+        `;
+    }
+
+    // Mise à jour dynamique des gains du Top 10
     const list = document.getElementById('leaderboard-list');
     list.innerHTML = '';
 
-    top10Data.forEach(player => {
+    top10Data.forEach((player, index) => {
+        const prizeAmount = state.currentPool * PRIZE_SHARES[index];
         const li = document.createElement('li');
         li.className = `rank-item ${player.rank <= 3 ? 'top-' + player.rank : ''}`;
         li.innerHTML = `
@@ -59,14 +109,14 @@ function renderLeaderboard() {
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
                 <span style="font-size:0.8rem; color:#8b9bb4;">${player.pts} pts</span>
-                <span class="rank-prize">${player.prize}</span>
+                <span class="rank-prize">${formatEuro(prizeAmount)}</span>
             </div>
         `;
         list.appendChild(li);
     });
 }
 
-// --- GESTION DU CHAT & ANTI-SPAM (3 PARTIES REQUISES) ---
+// --- GESTION DU CHAT & ANTI-SPAM ---
 function renderInitialChat() {
     initialMessages.forEach(m => {
         addChatMessage(m.type, m.text, m.author);
@@ -95,7 +145,6 @@ document.getElementById('chat-form').addEventListener('submit', (e) => {
     const text = input.value.trim();
     if (!text) return;
 
-    // Blocage simple des liens pour éviter le spam
     if (text.includes('http://') || text.includes('https://') || text.includes('.com')) {
         addChatMessage("system", "⚠️ Les liens sont désactivés dans le chat public.");
         input.value = '';
@@ -121,19 +170,24 @@ function updatePlayerUI() {
     }
 }
 
-// --- SIMULATION DE LANCEMENT DU JEU (PROCHAINE ÉTAPE) ---
+// --- LANCEMENT D'UNE PARTIE ---
 function launchGame(gameName) {
+    const oldTier = getPoolState().tier;
+
     gamesPlayed++;
     communityGames++;
     localStorage.setItem('vr_games_played', gamesPlayed);
+    localStorage.setItem('vr_community_games', communityGames);
 
-    // Mise à jour de la jauge dynamique
-    document.getElementById('total-community-games').textContent = communityGames.toLocaleString('fr-FR');
-    const percent = Math.min(100, Math.round((communityGames / 3000) * 100));
-    document.getElementById('pool-progress-bar').style.width = percent + '%';
-
+    const newState = getPoolState();
+    updatePoolAndLeaderboard();
     updatePlayerUI();
+
     addChatMessage("system", `🎮 ${playerPseudo} a terminé une manche de ${gameName} (+15 pts) !`);
+
+    if (newState.tier > oldTier) {
+        addChatMessage("system", `🚀 PALIER DÉBLOQUÉ ! La cagnotte passe à ${formatEuro(newState.currentPool)} !`);
+    }
 }
 
 function escapeHTML(str) {
