@@ -1,7 +1,7 @@
 // --- RÉGLAGES FACILES DU MINI-JEU CRAZY VORTEX ---
 const GAME_CONFIG = {
     baseWinPoints: 15,      // Points de classement gagnés par manche terminée
-    orbPoints: 5,           // Points supplémentaires par orbe cyan attrapé
+    orbPoints: 5,           // Points supplémentaires par orbe attrapé
     startSpeed: 2.6,        // Vitesse initiale des obstacles
     speedIncrease: 0.0018,  // Accélération progressive par frame
     spawnIntervalMs: 820    // Intervalle moyen d'apparition (ms)
@@ -130,7 +130,7 @@ function updatePoolAndLeaderboard() {
                 <span>${player.name}</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
-                <span style="font-size:0.8rem; color:#8b9bb4;">${player.pts} pts</span>
+                <span style="font-size:0.8rem; color:#64748b;">${player.pts} pts</span>
                 <span class="rank-prize">${formatEuro(prizeAmount)}</span>
             </div>
         `;
@@ -276,10 +276,10 @@ function gameLoop(now) {
     if (gameState.keys.right) p.x += p.speed;
     p.x = Math.max(p.radius + 8, Math.min(canvas.width - p.radius - 8, p.x));
 
-    ctx.fillStyle = '#050811';
+    ctx.fillStyle = '#f8faff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.07)';
+    ctx.strokeStyle = 'rgba(124, 58, 237, 0.12)';
     ctx.lineWidth = 1;
     for (let x = 40; x < canvas.width; x += 65) {
         ctx.beginPath();
@@ -292,7 +292,7 @@ function gameLoop(now) {
         const obs = gameState.obstacles[i];
         obs.y += gameState.speed;
 
-        ctx.fillStyle = '#ff2a6d';
+        ctx.fillStyle = '#ea580c';
         ctx.fillRect(0, obs.y, obs.gapX, obs.height);
         ctx.fillRect(obs.gapX + obs.gapWidth, obs.y, obs.canvasWidth - (obs.gapX + obs.gapWidth), obs.height);
 
@@ -315,7 +315,7 @@ function gameLoop(now) {
 
         ctx.beginPath();
         ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#00f0ff';
+        ctx.fillStyle = '#2563eb';
         ctx.fill();
 
         const dx = p.x - orb.x;
@@ -339,7 +339,7 @@ function gameLoop(now) {
     ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.lineWidth = 4;
-    ctx.strokeStyle = '#00f0ff';
+    ctx.strokeStyle = '#7c3aed';
     ctx.stroke();
 
     document.getElementById('hud-score').textContent = gameState.score;
