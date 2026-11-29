@@ -14,7 +14,7 @@
             <span class="logo-icon">🌀</span>
             <h1>VORTEX <span class="cyan">RUSH</span></h1>
         </div>
-        
+
         <div class="player-bar">
             <div class="stat-pill">
                 <span class="label">Parties jouées :</span>
@@ -26,7 +26,8 @@
             </div>
         </div>
     </header>
-<!-- JAUGE DE CAGNOTTE DYNAMIQUE -->
+
+    <!-- JAUGE DE CAGNOTTE DYNAMIQUE -->
     <section class="pool-banner">
         <div class="pool-header">
             <div class="pool-title">
@@ -34,7 +35,7 @@
                 <h2>Cagnotte de la semaine : <span id="current-pool-amount" class="cyan">5,00 €</span></h2>
             </div>
             <div class="pool-tier" id="pool-tier-text">
-                Palier actuel : <strong>Niveau 1 / 10</strong> 
+                Palier actuel : <strong>Niveau 1 / 10</strong>
                 (<span id="total-community-games">0</span> / <span id="next-tier-goal">500</span> parties pour passer à <strong>10,00 €</strong>)
             </div>
         </div>
@@ -65,20 +66,20 @@
             </div>
 
             <div class="games-grid">
-                <!-- Jeu 1 : Actif -->
+                <!-- Jeu 1 : Crazy Vortex -->
                 <div class="game-card active-game">
                     <div class="game-banner vortex-bg">
                         <span class="tag-hot">POPULAIRE</span>
                         <div class="game-icon">⚡</div>
                     </div>
                     <div class="game-info">
-                        <h4>Vortex Core</h4>
+                        <h4>Crazy Vortex</h4>
                         <p>Esquive les barrières énergétiques à haute vitesse et absorbe les orbes.</p>
                         <div class="game-rewards">
-                            <span>+15 pts / victoire</span>
+                            <span>+15 pts / manche</span>
                             <span>⏱ ~30 sec</span>
                         </div>
-                        <button class="btn-play" onclick="launchGame('Vortex Core')">JOUER MAINTENANT</button>
+                        <button class="btn-play" onclick="launchGame('Crazy Vortex')">JOUER MAINTENANT</button>
                     </div>
                 </div>
 
@@ -133,6 +134,39 @@
         </aside>
 
     </main>
+
+    <!-- MODALE DE JEU : CRAZY VORTEX -->
+    <div id="game-modal" class="game-modal hidden">
+        <div class="game-modal-box">
+            <div class="game-modal-header">
+                <div>
+                    <h3 id="modal-game-title">⚡ CRAZY VORTEX</h3>
+                    <span class="game-controls-hint">Contrôles : ← → ou A / D (ou Souris / Tactile)</span>
+                </div>
+                <button id="close-game-btn" class="btn-close-game" title="Fermer">✕</button>
+            </div>
+
+            <div class="game-hud">
+                <div class="hud-item">Score : <strong id="hud-score" class="cyan">0</strong></div>
+                <div class="hud-item">Orbes : <strong id="hud-orbs" class="cyan">0</strong></div>
+                <div class="hud-item">Temps : <strong id="hud-time">0.0s</strong></div>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="vortex-canvas" width="520" height="420"></canvas>
+
+                <div id="game-over-overlay" class="game-over-overlay hidden">
+                    <h4 id="game-over-title">MANCHE TERMINÉE !</h4>
+                    <p id="game-over-stats" class="game-over-stats"></p>
+                    <p id="game-over-points" class="game-over-points"></p>
+                    <div class="game-over-actions">
+                        <button id="replay-game-btn" class="btn-play">REJOUER</button>
+                        <button id="back-hub-btn" class="btn-secondary">RETOUR AU HUB</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="app.js"></script>
 </body>
