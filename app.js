@@ -4,7 +4,7 @@ let gamesPlayed = parseInt(localStorage.getItem('vr_games_played')) || 0;
 let communityGames = parseInt(localStorage.getItem('vr_community_games')) || 0;
 
 // --- PALIERS DE CAGNOTTE (5€ -> 50€ par tranches de 5€) ---
-const GAMES_PER_TIER = 500; // Nombre de parties pour monter d'un palier
+const GAMES_PER_TIER = 10; // Nombre de parties pour monter d'un palier
 const MAX_TIER = 10;        // 10 paliers = 50 € max
 
 // Répartition en % du Top 10 (Total = 100%)
